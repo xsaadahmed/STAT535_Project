@@ -1,0 +1,13 @@
+Package: stat535project
+Type: Project
+Title: The Economics of Hollywood
+Version: 0.0.1
+Encoding: UTF-8
+Depends:
+    R (>= 4.5.2)
+Imports:
+    dplyr,
+    ggplot2,
+    readr,
+    rmarkdown,
+    rvest
