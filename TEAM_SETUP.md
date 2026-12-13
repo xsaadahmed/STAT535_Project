@@ -19,7 +19,7 @@
 
 1. Start from an up-to-date `main` and create a branch for your change. Use RStudio's Git pane or the terminal commands below.
 2. Stage the intended files, read the diff, commit, and push the branch. Coordinate edits to shared inputs or scripts with the teammates who use them.
-3. Open a pull request into `main` and ask a teammate to review it. GitHub Actions runs the R setup check for pushes to `main` and pull requests.
+3. Open a pull request into `main` and ask a teammate to review it. GitHub Actions checks the R environment and data pipeline on pushes to `main` and on pull requests. Team review before merging is a shared convention on this private repository under its current GitHub plan.
 
 ```sh
 git switch main
@@ -33,6 +33,8 @@ git push -u origin HEAD
 ```
 
 Keep credentials and scratch files local. Generated files under `data/processed/` and `outputs/` are ignored by default. Document how to regenerate anything the team needs from those folders.
+
+Run `Rscript R/prepare_movies.R` after pulling a change to the data pipeline or the director birth-date lookup. Coordinate changes to eligibility, derived variables, and the shared lookup in a pull request so all three analyses use the same definitions. See [data preparation](data/README.md).
 
 ## Updating R packages
 

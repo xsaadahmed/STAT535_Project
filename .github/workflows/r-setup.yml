@@ -21,3 +21,5 @@ jobs:
         run: Rscript R/restore_environment.R
       - name: Validate the R environment and source data
         run: Rscript R/validate_setup.R
+      - name: Validate cleaning and director integration
+        run: Rscript R/validate_prepared_data.R
