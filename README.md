@@ -13,6 +13,15 @@ source("R/validate_setup.R")
 
 The check loads the project dependencies and verifies that the bundled Kaggle CSV imports as 7,668 rows and 15 columns. See [team setup](TEAM_SETUP.md) for cloning, contributing, and updating dependencies. See [data provenance](data/README.md) for the exact source and version.
 
+## Prepare the analysis data
+
+```sh
+Rscript R/prepare_movies.R
+Rscript R/validate_prepared_data.R
+```
+
+From RStudio, run `source("R/prepare_movies.R")` followed by `prepare_movies()`. The pipeline writes 7,668 cleaned records, a 5,425-film financial sample, a missingness audit, and a director lookup to `data/processed/`. The [data guide](data/README.md) documents the year rule, budget tiers, and director birth-date handoff.
+
 | Folder | Contents |
 | --- | --- |
 | `R/` | Shared R scripts, starting with the setup check |
