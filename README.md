@@ -7,7 +7,7 @@ STAT 535 final project by Saad Ahmed, Mohammed Maklai, and Kashish Jaimin Parekh
 Clone the repository, open `STAT535_Project.Rproj` in RStudio with R 4.5.2, and run these commands in the R console.
 
 ```r
-renv::restore(prompt = FALSE)
+source("R/restore_environment.R")
 source("R/validate_setup.R")
 ```
 

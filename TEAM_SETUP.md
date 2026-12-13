@@ -4,7 +4,7 @@
 
 1. Accept your GitHub invitation. Install [R 4.5.2](https://cran.r-project.org/), [RStudio Desktop](https://posit.co/download/rstudio-desktop/), and [Git](https://git-scm.com/downloads).
 2. In RStudio, choose **File → New Project → Version Control → Git**. Use `https://github.com/xsaadahmed/STAT535_Project.git` and sign in if prompted. If you cloned in a terminal, open `STAT535_Project.Rproj` from the clone.
-3. Let the project initialize `renv` on your first session. Run `renv::restore(prompt = FALSE)` and then `source("R/validate_setup.R")` in the R console. From a terminal, open the repository root and run `Rscript -e 'renv::restore(prompt = FALSE)'` and `Rscript R/validate_setup.R`.
+3. Let the project initialize `renv` on your first session. Run `source("R/restore_environment.R")` and then `source("R/validate_setup.R")` in the R console. From a terminal at the repository root, run `Rscript R/restore_environment.R` and `Rscript R/validate_setup.R`. The restore script uses Windows package binaries when R would otherwise consider both source and binary packages.
 4. Keep shared paths relative to the project root. The untouched CSV is already available at `data/raw/movies.csv`.
 
 ## Analysis ownership
@@ -36,4 +36,4 @@ Keep credentials and scratch files local. Generated files under `data/processed/
 
 ## Updating R packages
 
-If your scripts add a package, install it with `renv::install("package-name")` and add it to `Imports` in `DESCRIPTION`. Run `renv::snapshot()`, run the setup check, and include the resulting `renv.lock` change in the pull request. After pulling a changed lockfile, run `renv::restore(prompt = FALSE)` again.
+If your scripts add a package, install it with `renv::install("package-name")` and add it to `Imports` in `DESCRIPTION`. Run `renv::snapshot()`, run the setup check, and include the resulting `renv.lock` change in the pull request. After pulling a changed lockfile, run `source("R/restore_environment.R")` again.

@@ -18,9 +18,6 @@ jobs:
         with:
           r-version: '4.5.2'
       - name: Restore packages
-        shell: Rscript {0}
-        run: |
-          renv::restore(prompt = FALSE)
-          stopifnot(renv::status()$synchronized)
+        run: Rscript R/restore_environment.R
       - name: Validate the R environment and source data
         run: Rscript R/validate_setup.R

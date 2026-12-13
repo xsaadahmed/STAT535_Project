@@ -2,8 +2,8 @@ project <- read.dcf("DESCRIPTION", fields = "Imports")
 packages <- trimws(strsplit(project[1L, "Imports"], ",", fixed = TRUE)[[1L]])
 for (package in packages) {
   if (!requireNamespace(package, quietly = TRUE)) {
-    stop("Could not load ", package, ". Run renv::restore() from the project root.",
-         call. = FALSE)
+    stop("Could not load ", package,
+         ". Run source('R/restore_environment.R') from the project root.", call. = FALSE)
   }
 }
 
