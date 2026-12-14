@@ -140,7 +140,7 @@ analyze_rq1 <- function(output_dir = file.path("outputs", "rq1")) {
 if (sys.nframe() == 0L) {
   args <- commandArgs(trailingOnly = TRUE)
   if (length(args) > 1L) {
-    stop("Usage: Rscript R/analyze_rq1.R [output_directory]", call. = FALSE)
+    stop("Usage: Rscript RQ1/analyze_rq1.R [output_directory]", call. = FALSE)
   }
   if (length(args)) analyze_rq1(args[[1L]]) else analyze_rq1()
 }
