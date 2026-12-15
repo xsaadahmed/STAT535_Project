@@ -7,7 +7,7 @@ Rscript R/prepare_movies.R
 Rscript MonteCarlo/simulate_portfolios.R
 ```
 
-The script writes a results CSV and downside chart to `outputs/monte_carlo/`. Supply a different output directory as the final argument if needed.
+The draft [results table](results/monte_carlo_portfolios.csv) and [downside chart](results/monte_carlo_downside.png) are in `MonteCarlo/results/`. The script writes to `outputs/monte_carlo/` by default. Pass `MonteCarlo/results` as the final argument to refresh the draft files.
 
 Starting with the 5,425-film financial sample, the script independently draws five ratios with replacement from each observed genre and relative budget tier. The five-film average equals total gross divided by total production budget when every film has the same budget. For each of the 43 nonempty groups, it generates 10,000 portfolios with seed 535. It reports the simulated mean, median, standard deviation, probabilities below 1× and at or above 2.5×, and 5th and 10th percentiles. The historical mean is the exact expected portfolio ratio under this sampling model and provides a check on the simulated mean.
 
