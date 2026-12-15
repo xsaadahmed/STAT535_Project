@@ -2,13 +2,15 @@ simulate_group <- function(ratios, portfolios = 10000L, films = 5L) {
   index <- sample.int(length(ratios), size = portfolios * films, replace = TRUE)
   portfolio_ratios <- colMeans(matrix(ratios[index], nrow = films))
   lower_percentiles <- stats::quantile(portfolio_ratios, c(0.05, 0.10), names = FALSE)
+  extreme_history <- any(ratios < 0.01 | ratios > 100)
 
   data.frame(
     historical_films = length(ratios),
-    empirical_expected_ratio = mean(ratios),
-    simulated_mean_ratio = mean(portfolio_ratios),
+    extreme_history = extreme_history,
+    empirical_expected_ratio = if (extreme_history) NA_real_ else mean(ratios),
+    simulated_mean_ratio = if (extreme_history) NA_real_ else mean(portfolio_ratios),
     simulated_median_ratio = stats::median(portfolio_ratios),
-    simulated_sd_ratio = stats::sd(portfolio_ratios),
+    simulated_sd_ratio = if (extreme_history) NA_real_ else stats::sd(portfolio_ratios),
     probability_below_1x = mean(portfolio_ratios < 1),
     probability_at_least_2_5x = mean(portfolio_ratios >= 2.5),
     p05_ratio = lower_percentiles[1L],
