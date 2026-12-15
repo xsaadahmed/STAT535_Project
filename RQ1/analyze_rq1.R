@@ -29,6 +29,32 @@ estimate_budget_elasticity <- function(movies) {
   )
 }
 
+bootstrap_year_gaps <- function(movies, comparisons, replicates = 5000L) {
+  years <- comparisons$year
+  high <- split(which(movies$budget_tier == "high"), movies$year[movies$budget_tier == "high"])
+  low <- split(which(movies$budget_tier == "low"), movies$year[movies$budget_tier == "low"])
+  high <- high[as.character(years)]
+  low <- low[as.character(years)]
+
+  gaps <- function(blocks) {
+    # A repeated year contributes all its films again to the pooled statistics.
+    high_rows <- unlist(high[blocks], use.names = FALSE)
+    low_rows <- unlist(low[blocks], use.names = FALSE)
+    c(mean(comparisons$median_ratio_high_minus_low[blocks]),
+      mean(comparisons$success_rate_high_minus_low[blocks]),
+      stats::median(movies$gross_to_budget[high_rows]) - stats::median(movies$gross_to_budget[low_rows]),
+      mean(movies$financial_success[high_rows]) - mean(movies$financial_success[low_rows]))
+  }
+
+  set.seed(535401L, kind = "Mersenne-Twister", sample.kind = "Rejection")
+  draws <- replicate(replicates, gaps(sample.int(length(years), replace = TRUE)))
+  bounds <- apply(draws, 1L, stats::quantile, probs = c(0.025, 0.975), names = FALSE)
+  data.frame(weighting = rep(c("year-weighted", "pooled"), each = 2L),
+             metric = rep(c("median_ratio", "success_rate"), times = 2L),
+             high_minus_low = gaps(seq_along(years)), lower_95 = bounds[1L, ],
+             upper_95 = bounds[2L, ], bootstrap_replicates = replicates)
+}
+
 plot_yearly_comparisons <- function(comparisons, n_films) {
   plot_data <- rbind(
     data.frame(year = comparisons$year, measure = "Median gross-to-budget ratio",
@@ -97,6 +123,11 @@ analyze_rq1 <- function(output_dir = file.path("outputs", "rq1")) {
       .by = budget_tier
     ) |>
     dplyr::arrange(budget_tier)
+  pooled_tiers <- movies |>
+    dplyr::summarise(pooled_median_gross_to_budget = stats::median(gross_to_budget),
+                     pooled_success_rate = mean(financial_success), .by = budget_tier)
+  tier_summary <- dplyr::left_join(tier_summary, pooled_tiers, by = "budget_tier",
+                                    relationship = "one-to-one")
 
   high <- dplyr::filter(yearly_tiers, budget_tier == "high")
   low <- dplyr::filter(yearly_tiers, budget_tier == "low")
@@ -108,19 +139,23 @@ analyze_rq1 <- function(output_dir = file.path("outputs", "rq1")) {
       success_rate_high_minus_low = success_rate_high - success_rate_low
     )
 
-  # An exploratory check prompted by the large annual gaps early in the sample.
+  bootstrap <- bootstrap_year_gaps(movies, comparisons)
+
+  # Keep the original budget tiers in all sensitivity checks.
   later_movies <- dplyr::filter(movies, year >= 1990L)
   later_comparisons <- dplyr::filter(comparisons, year >= 1990L)
+  trimmed_movies <- dplyr::filter(movies, dplyr::between(gross_to_budget, 0.01, 100))
   sensitivity <- data.frame(
-    sample = c("1980–2019", "1990–2019"),
-    rbind(elasticity, estimate_budget_elasticity(later_movies)),
+    sample = c("1980–2019", "1990–2019", "Gross-to-budget ratio 0.01–100"),
+    rbind(elasticity, estimate_budget_elasticity(later_movies),
+          estimate_budget_elasticity(trimmed_movies)),
     mean_yearly_median_ratio_high_minus_low = c(
       mean(comparisons$median_ratio_high_minus_low),
-      mean(later_comparisons$median_ratio_high_minus_low)
+      mean(later_comparisons$median_ratio_high_minus_low), NA_real_
     ),
     mean_yearly_success_rate_high_minus_low = c(
       mean(comparisons$success_rate_high_minus_low),
-      mean(later_comparisons$success_rate_high_minus_low)
+      mean(later_comparisons$success_rate_high_minus_low), NA_real_
     )
   )
 
@@ -130,11 +165,12 @@ analyze_rq1 <- function(output_dir = file.path("outputs", "rq1")) {
   readr::write_csv(yearly_tiers, file.path(output_dir, "rq1_yearly_tiers.csv"))
   readr::write_csv(comparisons, file.path(output_dir, "rq1_high_minus_low.csv"))
   readr::write_csv(sensitivity, file.path(output_dir, "rq1_sensitivity.csv"))
+  readr::write_csv(bootstrap, file.path(output_dir, "rq1_year_block_bootstrap.csv"))
   ggplot2::ggsave(file.path(output_dir, "rq1_yearly_returns.png"),
                   plot_yearly_comparisons(comparisons, nrow(movies)),
                   width = 10, height = 6.2, dpi = 200, bg = "white")
   invisible(list(elasticity = elasticity, tiers = tier_summary, comparisons = comparisons,
-                 sensitivity = sensitivity))
+                 sensitivity = sensitivity, bootstrap = bootstrap))
 }
 
 if (sys.nframe() == 0L) {
