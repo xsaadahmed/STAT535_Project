@@ -19,7 +19,7 @@
 
 1. Start from an up-to-date `main` and create a branch for your change. Use RStudio's Git pane or the terminal commands below.
 2. Stage the intended files, read the diff, commit, and push the branch. Coordinate edits to shared inputs or scripts with the teammates who use them.
-3. Open a pull request into `main` and ask a teammate to review it. GitHub Actions checks the R environment and data pipeline on pushes to `main` and on pull requests. Team review before merging is a shared convention on this private repository under its current GitHub plan.
+3. Open a pull request into `main` and ask a teammate to review it. This repository is public, and write access is managed by the repository owner. GitHub Actions checks the R environment, data pipeline, and available analysis scripts on Windows and Ubuntu.
 
 ```sh
 git switch main
