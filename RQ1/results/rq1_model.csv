@@ -1,0 +1,2 @@
+n_films,n_years,log_budget_elasticity,year_clustered_se,ci_95_lower,ci_95_upper,p_one_sided_beta_less_than_one,gross_multiplier_for_double_budget,gross_to_budget_multiplier_for_double_budget
+5425,40,0.9302309972278899,0.02721468169107286,0.8751841076796661,0.9852778867761137,0.0071632474933044496,1.9055810839250606,0.9527905419625303
