@@ -1,0 +1,4 @@
+comparison,point_estimate,metric,lower_95,upper_95
+Mid-budget horror minus mid-budget action,0.7865955323977394,median_ratio,0.003798675232619532,1.9787131098524493
+Mid-budget horror minus mid-budget action,-0.037500000000000006,below_1x,-0.0725,0.010999999999999996
+Mid-budget horror minus mid-budget action,0.2368,at_least_2_5x,0.0012062500000000306,0.4410125
