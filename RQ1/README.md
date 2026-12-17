@@ -25,7 +25,7 @@ See the [year-by-year chart](results/rq1_yearly_returns.png), [budget tier summa
 
 ## Reproduce
 
-From the repository root, restore the R environment and run the two analysis steps.
+Run these three commands from the repository root to restore the R environment, prepare the data, and reproduce RQ1.
 
 ```sh
 Rscript R/restore_environment.R

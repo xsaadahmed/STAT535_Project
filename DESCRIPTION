@@ -8,6 +8,10 @@ Depends:
 Imports:
     dplyr,
     ggplot2,
+    httr,
+    jsonlite,
+    lubridate,
     readr,
     rmarkdown,
-    rvest
+    rvest,
+    stringr
