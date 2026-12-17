@@ -1,0 +1,4 @@
+.slide img { display: block; margin: 0 auto; max-width: 92%; max-height: 62vh; width: auto; height: auto; }
+.slide table { margin: 0 auto 0.8em auto; }
+.slide td, .slide th { padding: 0.15em 0.8em; }
+.title-slide-help, #help, .help { display: none !important; }
