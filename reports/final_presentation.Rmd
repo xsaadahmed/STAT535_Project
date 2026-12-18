@@ -43,6 +43,22 @@ split_sections <- function(lines, first_name) {
 
 saad <- split_sections(read_deck_body("saad"), "rq1")
 maklai <- split_sections(read_deck_body("maklai"), "data")
+# The overview slide covers source and exclusions. Keep the next slide about scraping.
+maklai$data <- maklai$data[!grepl("Kaggle films", maklai$data, fixed = TRUE)]
+maklai$data <- sub("Mohammed (1:00)", "Mohammed (0:40)", maklai$data, fixed = TRUE)
+maklai$data <- sub("I started with the Kaggle Movie Industry dataset,[^.]+[.] ", "",
+                   maklai$data)
+maklai$rq2 <- sub(
+  "I use the heatmap to show which genres are higher and lower in each tier.",
+  "I use the heatmap for examples because the overall test does not identify which pairs differ.",
+  maklai$rq2, fixed = TRUE
+)
+saad$rq1 <- sub(
+  "In the figure, points above zero favor the high tier, and the direction often changes across years.",
+  "Points above zero favor the high tier. These historical comparisons show associations.",
+  saad$rq1, fixed = TRUE
+)
+saad$portfolios <- sub("Saad (1:05)", "Saad (1:00)", saad$portfolios, fixed = TRUE)
 kashish <- read_deck_body("kashish")
 headings <- grep("^## ", kashish)
 stopifnot(kashish[headings[1L]] == "## From raw data to model data")
@@ -61,6 +77,34 @@ maklai$rq2[grep("^## ", maklai$rq2)[1L]] <- paste0(
 )
 first_rq3 <- grep("^## ", kashish)[1L]
 kashish[first_rq3] <- "## RQ3 — How well can we predict financial success before release?"
+# Clarify that the historical budget tiers use the full release year.
+kashish <- sub(
+  "- **Inputs known before release:** budget tier, genre, runtime, release month, director age",
+  "- **Inputs:** genre, runtime, release month, director age, and budget tier ranked within the full release year",
+  kashish, fixed = TRUE
+)
+kashish <- sub(
+  "- **Left out:** IMDb score, votes and gross (only known after release)",
+  "- **Live use:** set budget cutoffs in advance. We excluded post-release IMDb scores, votes, and gross.",
+  kashish, fixed = TRUE
+)
+kashish <- sub(
+  "I fit the model on films up to 2009 and tested it on 2010 to",
+  "I fit the model through 2009 and tested on 2010 to",
+  kashish, fixed = TRUE
+)
+kashish <- sub(
+  "2019, so it is judged on films it has never seen. Note that the success rate is",
+  "2019, when success was more common. For a live forecast,",
+  kashish, fixed = TRUE
+)
+kashish <- sub("much higher in the later period. That matters in a moment.",
+               "I would set budget cutoffs from earlier years.", kashish, fixed = TRUE)
+kashish <- sub(
+  "^- [*][*]Mid-budget horror[*][*].*$",
+  "- **Genre:** horror and animation led on typical single-film returns. Mid-budget horror looked stronger than action across five films, with substantial uncertainty.",
+  kashish
+)
 
 # Preserve the notes in the Slidy HTML and add timing cues in the combined render.
 kashish_notes <- which(kashish == '<div class="notes">')
@@ -77,13 +121,29 @@ for (i in rev(seq_along(kashish_notes))) {
   kashish <- append(kashish, "```{=html}", after = kashish_notes[i] - 1L)
 }
 
-body <- c(maklai$prelude, saad$prelude, maklai$data, saad$rq1, maklai$rq2,
-          saad$portfolios, kashish)
 render_child <- function(lines) {
   root <- getwd()
   on.exit(setwd(root), add = TRUE)
   knitr::knit_child(text = lines, envir = knitr::knit_global(), quiet = TRUE)
 }
+cat(render_child(c(maklai$prelude, saad$prelude)), sep = "\n")
+```
+
+## Why study movie budgets and returns?
+
+- **The studio decision:** how much to spend, which genres to back, and what we can predict before release.
+- **Dataset:** [Kaggle Movie Industry](https://www.kaggle.com/datasets/danielgrijalvas/movies), `r maklai_n(nrow(maklai_raw))` films from `r min(maklai_raw$year)`–`r max(maklai_raw$year)` and `r ncol(maklai_raw)` fields, including budget, gross, genre, and director.
+- **Financial sample:** `r saad_n(saad_model$n_films)` films after excluding 2020 and requiring usable budget and gross. About `r sprintf("%.0f%%", 100 * (1 - saad_model$n_films / sum(maklai_raw$year < 2020)))` of pre-2020 records lacked one or both.
+- **Shared measure:** gross ÷ production budget. We call **2.5×** a success for this study. Profit would require more cost and revenue data.
+
+```{=html}
+<div class="notes">
+<p><strong>Mohammed (0:30).</strong> I start with a studio deciding what to fund and what it can know before release. We use Kaggle’s film records, exclude the COVID-disrupted 2020 releases, and keep films with usable budgets and grosses. Missing financials can affect which films our results represent, and our 2.5-times threshold is a study definition.</p>
+</div>
+```
+
+```{r remaining-slides, results='asis'}
+body <- c(maklai$data, saad$rq1, maklai$rq2, saad$portfolios, kashish)
 cat(render_child(body), sep = "\n")
 ```
 
@@ -93,7 +153,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var title = document.querySelector('.titlepage');
   var notes = document.createElement('div');
   notes.className = 'notes';
-  notes.textContent = 'Saad (0:20). I’m Saad Ahmed, and I’m presenting with Mohammed Maklai and Kashish Jaimin Parekh. We’ll look at what movie budgets and genres can tell us about financial risk, starting with how Mohammed collected the data.';
+  notes.textContent = 'Saad (0:15). I’m Saad Ahmed, presenting with Mohammed Maklai and Kashish Jaimin Parekh. I’ll hand over to Mohammed for the question behind the project and the data we used.';
   title.appendChild(notes);
 });
 </script>
