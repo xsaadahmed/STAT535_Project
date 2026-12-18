@@ -169,14 +169,15 @@ again to reproduce our numbers.
 
 ## Putting it together
 
-- **Budget:** bigger budgets earn more, but less than proportionally (elasticity 0.93; borderline in some checks)
-- **Five-film portfolios:** mid-budget horror median 2.91x vs action 2.12x; high-budget animation 3.56x with very little downside
+- **Budget elasticity was 0.93**, with borderline evidence of diminishing returns. The trimmed estimate was 0.955 (one-sided p = 0.038, two-sided 95% interval includes 1).
+- **Mid-budget horror** had a higher estimated five-film median than action (2.91× vs. 2.12×), with substantial uncertainty. High-budget animation had a 3.56× median and a 0.18% chance of falling below 1×.
 - **Prediction:** pre-release facts help only modestly (AUC `r f2(m$auc[3])`)
-- **Limits:** no marketing costs, about 29% of films lack budget or gross, past returns may not repeat
+- **Gross per budget dollar** leaves out costs needed to estimate profit. The simulation assumes independent films and representative historical returns. About 29% of records lacked usable budget or gross.
 
 <div class="notes">
-Overall: spending more raises gross but not one for one. Some genre and budget
-groups, like horror and animation, have looked more attractive. But no
-pre-release formula reliably picks a hit. Thank you, we are happy to take
-questions.
+The per-dollar advantage of high-budget films was unclear. The pooled
+high-minus-low success gap was −3.55 percentage points, with a 95% year-block
+interval from −7.8 to +0.1. The horror-minus-action median gap had a bootstrap
+interval from about 0.00× to +2.0×, and it crossed zero in the larger rerun.
+The prediction model offers modest guidance. Thank you, we are happy to take questions.
 </div>
