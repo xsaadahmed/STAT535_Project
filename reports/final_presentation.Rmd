@@ -45,20 +45,6 @@ saad <- split_sections(read_deck_body("saad"), "rq1")
 maklai <- split_sections(read_deck_body("maklai"), "data")
 # The overview slide covers source and exclusions. Keep the next slide about scraping.
 maklai$data <- maklai$data[!grepl("Kaggle films", maklai$data, fixed = TRUE)]
-maklai$data <- sub("Mohammed (1:00)", "Mohammed (0:40)", maklai$data, fixed = TRUE)
-maklai$data <- sub("I started with the Kaggle Movie Industry dataset,[^.]+[.] ", "",
-                   maklai$data)
-maklai$rq2 <- sub(
-  "I use the heatmap to show which genres are higher and lower in each tier.",
-  "I use the heatmap for examples because the overall test does not identify which pairs differ.",
-  maklai$rq2, fixed = TRUE
-)
-saad$rq1 <- sub(
-  "In the figure, points above zero favor the high tier, and the direction often changes across years.",
-  "Points above zero favor the high tier. These historical comparisons show associations.",
-  saad$rq1, fixed = TRUE
-)
-saad$portfolios <- sub("Saad (1:05)", "Saad (1:00)", saad$portfolios, fixed = TRUE)
 kashish <- read_deck_body("kashish")
 headings <- grep("^## ", kashish)
 stopifnot(kashish[headings[1L]] == "## From raw data to model data")
@@ -89,36 +75,26 @@ kashish <- sub(
   kashish, fixed = TRUE
 )
 kashish <- sub(
-  "I fit the model on films up to 2009 and tested it on 2010 to",
-  "I fit the model through 2009 and tested on 2010 to",
-  kashish, fixed = TRUE
-)
-kashish <- sub(
-  "2019, so it is judged on films it has never seen. Note that the success rate is",
-  "2019, when success was more common. For a live forecast,",
-  kashish, fixed = TRUE
-)
-kashish <- sub("much higher in the later period. That matters in a moment.",
-               "I would set budget cutoffs from earlier years.", kashish, fixed = TRUE)
-kashish <- sub(
   "^- [*][*]Mid-budget horror[*][*].*$",
   "- **Genre:** horror and animation led on typical single-film returns. Mid-budget horror looked stronger than action across five films, with substantial uncertainty.",
   kashish
 )
 
-# Preserve the notes in the Slidy HTML and add timing cues in the combined render.
-kashish_notes <- which(kashish == '<div class="notes">')
-kashish_notes_end <- which(kashish == "</div>")
-kashish_times <- c("0:28", "0:21", "0:32", "0:23", "0:16", "0:30")
-stopifnot(length(kashish_notes) == length(kashish_times),
-          length(kashish_notes_end) == length(kashish_notes),
-          all(kashish_notes_end > kashish_notes))
-for (i in rev(seq_along(kashish_notes))) {
-  kashish <- append(kashish, "```", after = kashish_notes_end[i])
-  kashish <- append(kashish, "</p>", after = kashish_notes_end[i] - 1L)
-  kashish <- append(kashish, sprintf("<p><strong>Kashish (%s).</strong>", kashish_times[i]),
-                    after = kashish_notes[i])
-  kashish <- append(kashish, "```{=html}", after = kashish_notes[i] - 1L)
+# Combined notes are written for the group handoffs below.
+remove_source_notes <- function(lines) {
+  starts <- which(lines == '<div class="notes">')
+  ends <- which(lines == "</div>")
+  stopifnot(length(starts) == length(ends), all(starts < ends))
+  for (i in rev(seq_along(starts))) {
+    start <- starts[i]
+    end <- ends[i]
+    if (lines[start - 1L] == "```{=html}" && lines[end + 1L] == "```") {
+      start <- start - 1L
+      end <- end + 1L
+    }
+    lines <- lines[-seq.int(start, end)]
+  }
+  lines
 }
 
 render_child <- function(lines) {
@@ -136,29 +112,67 @@ cat(render_child(c(maklai$prelude, saad$prelude)), sep = "\n")
 - **Financial sample:** `r saad_n(saad_model$n_films)` films after excluding 2020 and requiring usable budget and gross. About `r sprintf("%.0f%%", 100 * (1 - saad_model$n_films / sum(maklai_raw$year < 2020)))` of pre-2020 records lacked one or both.
 - **Shared measure:** gross ÷ production budget. We call **2.5×** a success for this study. Profit would require more cost and revenue data.
 
-```{=html}
-<div class="notes">
-<p><strong>Mohammed (0:30).</strong> I start with a studio deciding what to fund and what it can know before release. We use Kaggle’s film records, exclude the COVID-disrupted 2020 releases, and keep films with usable budgets and grosses. Missing financials can affect which films our results represent, and our 2.5-times threshold is a study definition.</p>
-</div>
-```
-
 ```{r remaining-slides, results='asis'}
 body <- c(maklai$data, saad$rq1, maklai$rq2, saad$portfolios, kashish)
-cat(render_child(body), sep = "\n")
+cat(render_child(remove_source_notes(body)), sep = "\n")
+```
+
+## Questions & Answers {#questions-and-answers}
+
+```{=html}
+<dl class="backup-questions">
+<div><dt>Why use 2.5×?</dt><dd>It gives us one success threshold for comparing films. To estimate profit, we would need the studio’s share of gross and costs such as marketing and distribution.</dd></div>
+<div><dt>Does spending more cause returns to fall?</dt><dd>We compare films from the same year, but spending is tied to factors such as marketing and franchise status. The sensitivity checks weaken the evidence.</dd></div>
+<div><dt>Are the films with usable financials representative?</dt><dd>Coverage varies by genre and decade. Roughly 54% of 1980s records and 83% of 2000s records had usable financials. Our results describe the eligible films.</dd></div>
+<div><dt>Does the genre test prove horror beats action?</dt><dd>It finds a difference somewhere among genres within each budget tier. The five-film comparison is separate, and the larger bootstrap run includes zero for the horror–action gap.</dd></div>
+<div><dt>Would the model work before release?</dt><dd>We tested on later years, but ranked budgets using the full release year. For live use, set thresholds from earlier years and retest. Adding director age improved ranking slightly, while probability error increased slightly.</dd></div>
+<div><dt>Why are the two horror medians different?</dt><dd>For mid-budget horror, 2.15× is the median for individual films. The 2.91× figure is the median of five-film averages, where a big hit can lift the whole group.</dd></div>
+</dl>
 ```
 
 ```{=html}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-  var title = document.querySelector('.titlepage');
-  var notes = document.createElement('div');
-  notes.className = 'notes';
-  notes.textContent = 'Saad (0:15). I’m Saad Ahmed, presenting with Mohammed Maklai and Kashish Jaimin Parekh. I’ll hand over to Mohammed for the question behind the project and the data we used.';
-  title.appendChild(notes);
+  var script = [
+    ['Kashish', 'Hi, I’m Kashish Parekh. I’m here with Saad Ahmed and Mohammed Maklai. We wanted to know what the numbers can tell a studio before it decides which movies to make. Mohammed will start with the data.'],
+    ['Mohammed', 'Every film starts with choices about how much to spend and what kind of story to back. We started with the Kaggle movie records, set aside the pandemic year, and kept films that had a usable budget and gross. That gives us a common way to compare them, although the missing records can affect what we see.'],
+    ['Mohammed', 'We also wanted to see whether a director’s age adds anything to a forecast, and Kaggle doesn’t have birth dates. I checked Wikipedia infoboxes first, then used Wikidata for most of the matches, and saved the results so we could reuse them. The tricky part was confirming we had the right person and dropping partial dates and January 1 placeholders. Saad, what did the budget numbers tell us?'],
+    ['Saad', 'A big budget in one decade can be ordinary in another, so I compare films released in the same year. In the full sample, a film with twice the budget was associated with about 1.91 times the gross. That’s a little less than double, but the result weakens if I look only at more recent films or leave out extreme ratios.'],
+    ['Saad', 'The middle tier had the lowest success rate. High-budget films came in below low-budget ones, but when I resampled whole release years, the interval just reached past zero. Remember that budget both defines these groups and sits in the denominator. That’s one reason to be cautious about calling smaller films a better bet. Mohammed, does genre give us a clearer picture?'],
+    ['Mohammed', 'The higher a dot sits, the more gross a typical film brings in per budget dollar. Farther right means outcomes vary more. Horror and animation both did well on this measure, and animation had less variation than horror. So even when two genres have similar typical returns, a studio may see very different outcomes.'],
+    ['Mohammed', 'I also compared genres within each budget tier. The test ranks film returns and tells us that some genres differ in each tier. The heatmap gives examples, but the overall test can’t tell us which pairs differ. So far we’ve looked at films one at a time. What changes if a studio makes five at once? I’ll hand that back to Saad.'],
+    ['Saad', 'Picture a studio making five films in the same genre and budget tier. With equal budgets, the studio’s overall ratio is just the average of the five film ratios. I draw five films from the historical group, allowing repeats, and do that 10,000 times. Then I resample the historical group itself and repeat the simulation to see how sensitive the answer is to which films we observed.'],
+    ['Saad', 'The dots are our estimates, and the lines show how much they shift when we resample history. Mid-budget horror looks better than action, though the larger bootstrap run leaves room for no difference. High-budget animation also did well in the simulation. Those results are about funding a group of films. Kashish will now ask what we can say about the next film.'],
+    ['Kashish', 'I trained a model on films through 2009 and tested it on 2010 through 2019, when success was more common. I left out information that arrives after release. One thing I’d change for live use is to set budget cutoffs before the year starts, since our tiers are based on the full release year.'],
+    ['Kashish', 'Start at the vertical line at one. Points to the right mean better odds of success after accounting for the other inputs. Horror and animation look stronger than comedy, and the bars show how uncertain those estimates are.'],
+    ['Kashish', 'On unseen films, the full model ranked a random hit above a random miss about 62 percent of the time. Adding director age improved that ranking a little, while the probability estimates got slightly worse. So the model gives us some information, but I wouldn’t use it by itself to decide whether to fund a film.'],
+    ['Kashish', 'The model gave newer films lower chances of success than we actually saw. Hits were more common in the test years than in the training years, which may explain part of the gap. I’d check the probabilities again on recent releases before using them.'],
+    ['Kashish', 'We reran the scripts from our shared R project and reproduced the result tables. We fixed the random seeds and saved the director lookups so others can repeat the work.'],
+    ['Kashish', 'Here’s what I’d take into a studio meeting. A bigger budget didn’t clearly buy more return per dollar. Genre changes what outcomes look like, and the horror–action portfolio gap is still uncertain. We can predict a little before release, but there’s plenty the model can’t see. Thanks for listening. We’re happy to take questions.'],
+    ['Group', 'Use these answers as prompts during the discussion. Saad can take budget and portfolios, Mohammed can take the data and genre comparison, and Kashish can take the prediction model.']
+  ];
+  var slides = document.querySelectorAll('div.slide');
+  if (slides.length !== script.length) throw new Error('Speaker notes must match the combined slides.');
+  slides.forEach(function (slide, i) {
+    var speaker = script[i][0];
+    slide.classList.add('speaker-' + speaker.toLowerCase());
+    var notes = document.createElement('div');
+    notes.className = 'notes';
+    notes.dataset.speaker = speaker;
+    notes.textContent = script[i][1];
+    slide.appendChild(notes);
+  });
 });
 </script>
 <style>
 .slide .notes { display: none !important; }
 div.slide.titlepage h1.subtitle { padding-top: 0; font-size: 1.05em; color: #1C5278; }
+body:has(.speaker-kashish:not(.hidden)), .slide.speaker-kashish { background-color: #facdf6; }
+body:has(.speaker-mohammed:not(.hidden)), .slide.speaker-mohammed { background-color: #edf2cb; }
+body:has(.speaker-saad:not(.hidden)), .slide.speaker-saad { background-color: #cfcdfa; }
+.backup-questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.95em 1.5em; }
+.backup-questions dt { font-weight: bold; color: #1C5278; }
+.backup-questions dd { margin: 0.25em 0 0; }
+@media (max-width: 750px) { .backup-questions { grid-template-columns: 1fr; } }
 </style>
 ```
