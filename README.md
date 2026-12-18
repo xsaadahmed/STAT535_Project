@@ -36,7 +36,7 @@ From RStudio, run `source("R/prepare_movies.R")` followed by `prepare_movies()`.
 
 ## Reproduce everything
 
-Run these commands from the repository root. The preparation script builds the shared financial sample. The final check runs RQ1, RQ2, RQ3, Monte Carlo, and the historical bootstrap in scratch space and compares their tables with the committed results. RQ2 and RQ3 use the saved director data.
+Run these commands from the repository root. The preparation script builds the shared financial sample. The final check runs RQ1, RQ2, RQ3, Monte Carlo, and the historical bootstrap in scratch space and compares their tables with the committed results. RQ3 uses the saved director birth dates.
 
 ```sh
 Rscript R/restore_environment.R
@@ -47,7 +47,7 @@ Rscript Bootstrap/bootstrap_portfolios.R
 Rscript R/validate_analysis_results.R
 ```
 
-To run RQ2 and RQ3 directly, use the commands below. RQ2 writes to `output/rq2/`. RQ3 regenerates the tracked tables in `RQ3/results/`.
+To run RQ2 and RQ3 directly, use the commands below. RQ2 writes to `outputs/rq2/`. RQ3 regenerates the tracked tables in `RQ3/results/`.
 
 ```sh
 Rscript RQ2/rq2_genre_risk_reward.R

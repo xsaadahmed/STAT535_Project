@@ -2,13 +2,13 @@
 # STAT 535 - RQ2: Which genres offer the best balance of risk and reward?
 # Author: Mohammed Maklai
 #
-# Input : data/movies_with_director_age.csv  (output of the scraping script)
-# Output: output/rq2/  (tables as .csv, plots as .png)
+# Input : data/processed/movies_financial.rds (R/prepare_movies.R)
+# Output: outputs/rq2/ (tables as .csv, plots as .png)
 #
 # Steps
-#   1. Keep movies with valid budget and gross, drop 2020
-#   2. Gross-to-budget ratio; success = ratio >= 2.5, flop = ratio < 1
-#   3. Budget category (Low/Medium/High) relative to movies from the same year
+#   1. Load the shared financial sample and its 2020 exclusion
+#   2. Use the shared gross-to-budget ratio and success flag, and mark ratios below 1
+#   3. Use the shared within-year budget tiers
 #   4. Keep genres with at least 50 movies
 #   5. Summary stats per genre and per genre x budget category
 #   6. Bootstrap 95% CIs (median ratio, success rate, flop rate)
@@ -23,30 +23,29 @@ library(ggplot2)
 
 set.seed(535)
 
-in_path  <- "data/movies_with_director_age.csv"
-out_dir  <- "output/rq2"
+in_path  <- file.path("data", "processed", "movies_financial.rds")
+out_dir  <- file.path("outputs", "rq2")
 B        <- 5000      # bootstrap resamples
 min_n    <- 50        # minimum movies per genre
 min_cell <- 20        # minimum movies per genre x budget cell to report it
 
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
-# ---- 1-4. Prepare data ------------------------------------------------------
-movies <- read_csv(in_path, show_col_types = FALSE)
-
+# ---- 1-4. Use the shared data ------------------------------------------------
+if (!file.exists(in_path)) {
+  stop("Run Rscript R/prepare_movies.R from the repository root first.", call. = FALSE)
+}
+movies <- readRDS(in_path)
 fin <- movies %>%
-  filter(!is.na(budget), !is.na(gross), budget > 0, gross > 0,
-         !is.na(genre), year < 2020) %>%
+  filter(!is.na(genre)) %>%
   mutate(
-    ratio     = gross / budget,
+    ratio     = gross_to_budget,
     log_ratio = log(ratio),
-    success   = ratio >= 2.5,
-    flop      = ratio < 1
-  ) %>%
-  group_by(year) %>%
-  mutate(budget_cat = factor(c("Low", "Medium", "High")[ntile(budget, 3)],
-                             levels = c("Low", "Medium", "High"))) %>%
-  ungroup()
+    success   = financial_success,
+    flop      = ratio < 1,
+    budget_cat = factor(budget_tier, levels = c("low", "medium", "high"),
+                        labels = c("Low", "Medium", "High"))
+  )
 
 genre_counts <- count(fin, genre, sort = TRUE)
 keep_genres  <- genre_counts$genre[genre_counts$n >= min_n]
@@ -142,7 +141,7 @@ p1 <- ggplot(rq2, aes(x = ratio, y = genre)) +
   scale_x_log10(breaks = c(0.01, 0.1, 1, 2.5, 10, 100),
                 labels = c("0.01", "0.1", "1", "2.5", "10", "100")) +
   labs(title = "Gross-to-budget ratio by genre",
-       subtitle = "Red line = breaks even (1x); green line = success (2.5x)",
+       subtitle = "Red marks 1× (gross equals production budget). Green marks the 2.5× success threshold.",
        x = "Gross-to-budget ratio (log scale)", y = NULL)
 ggsave(file.path(out_dir, "1_ratio_by_genre_boxplot.png"), p1,
        width = 9, height = 5.5, dpi = 200, bg = "white")
