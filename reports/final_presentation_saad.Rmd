@@ -1,0 +1,154 @@
+---
+title: "Movie Budgets and Five-Film Portfolios"
+subtitle: "The Economics of Hollywood, RQ1 and portfolio risk"
+author: "Saad Ahmed"
+date: "December 18, 2026"
+output:
+  slidy_presentation:
+    self_contained: true
+    mathjax: null
+    css: slides.css
+    footer: "STAT 535 - The Economics of Hollywood"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_knit$set(root.dir = normalizePath(".."))   # project root
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      dev = "png", dpi = 200, fig.align = "center")
+```
+
+```{r saad-data, include=FALSE}
+library(ggplot2)
+saad_model <- readr::read_csv("RQ1/results/rq1_model.csv")
+saad_sensitivity <- readr::read_csv("RQ1/results/rq1_sensitivity.csv")
+saad_tiers <- readr::read_csv("RQ1/results/rq1_budget_tiers.csv")
+saad_year_blocks <- readr::read_csv("RQ1/results/rq1_year_block_bootstrap.csv")
+saad_gap <- subset(saad_year_blocks, weighting == "pooled" & metric == "success_rate")
+saad_recent <- subset(saad_sensitivity, sample == "1990–2019")
+saad_trimmed <- subset(saad_sensitivity, grepl("^Gross-to-budget", sample))
+saad_mc <- readr::read_csv("MonteCarlo/results/monte_carlo_portfolios.csv")
+saad_intervals <- readr::read_csv("Bootstrap/results/portfolio_bootstrap_intervals.csv")
+saad_contrast <- readr::read_csv("Bootstrap/results/portfolio_bootstrap_contrast.csv")
+saad_median_gap <- subset(saad_contrast, metric == "median_ratio")
+saad_horror <- subset(saad_intervals, genre == "Horror" & budget_tier == "medium")
+saad_action <- subset(saad_intervals, genre == "Action" & budget_tier == "medium")
+saad_animation <- subset(saad_intervals, genre == "Animation" & budget_tier == "high")
+saad_rq2 <- readr::read_csv("RQ2/genre_by_budget_summary.csv")
+saad_single <- subset(saad_rq2, genre == "Horror" & budget_cat == "Medium")
+saad_n <- function(x) format(x, big.mark = ",", trim = TRUE)
+saad_med <- function(x) subset(x, metric == "median_ratio")
+saad_down <- function(x) subset(x, metric == "below_1x")$point_estimate * 100
+saad_pct <- function(x) sprintf("%.1f%%", 100 * x)
+```
+
+## Do bigger budgets earn better returns than smaller budgets in the same year?
+
+- **`r saad_n(saad_model$n_films)` films**, 1980–2019, with tiers set within each year. Return is gross ÷ budget and success starts at **2.5×**.
+- **`r sprintf("%.2f", saad_model$log_budget_elasticity)` elasticity** (95% interval `r sprintf("%.3f to %.3f", saad_model$ci_95_lower, saad_model$ci_95_upper)`, one-sided p = `r sprintf("%.3f", saad_model$p_one_sided_beta_less_than_one)`). Twice the budget corresponded to **`r sprintf("%.2f", saad_model$gross_multiplier_for_double_budget)`× gross**.
+- **The evidence weakens in sensitivity checks.** The 1990–2019 estimate is `r sprintf("%.3f", saad_recent$log_budget_elasticity)` (p = `r sprintf("%.3f", saad_recent$p_one_sided_beta_less_than_one)`). After trimming, it is `r sprintf("%.3f", saad_trimmed$log_budget_elasticity)` (p = `r sprintf("%.3f", saad_trimmed$p_one_sided_beta_less_than_one)`, two-sided interval includes 1).
+
+```{r saad-year-chart, out.width="42%"}
+knitr::include_graphics(normalizePath("RQ1/results/rq1_yearly_returns.png", winslash = "/"),
+                        rel_path = FALSE)
+```
+
+```{=html}
+<div class="notes">
+<p><strong>Saad (0:55).</strong> I compare films from the same year, using gross divided by production budget and a success threshold of 2.5 times budget. I fit a regression using log gross and log budget, with a separate baseline for each year. Doubling the budget goes with 1.91 times the gross in the full sample, and the sensitivity intervals include doubling. In the figure, points above zero favor the high tier, and the direction often changes across years.</p>
+</div>
+```
+
+## The middle budget tier had the lowest success rate
+
+- **Low `r saad_pct(saad_tiers$pooled_success_rate[saad_tiers$budget_tier == "low"])`, medium `r saad_pct(saad_tiers$pooled_success_rate[saad_tiers$budget_tier == "medium"])`, high `r saad_pct(saad_tiers$pooled_success_rate[saad_tiers$budget_tier == "high"])`.** The middle tier ranks lowest across the pooled and year-weighted summaries.
+- **`r sprintf("%+.2f", 100 * saad_gap$high_minus_low)` percentage points** for high minus low. Resampling whole release years gave a 95% interval of `r sprintf("%+.1f to %+.1f", 100 * saad_gap$lower_95, 100 * saad_gap$upper_95)` points.
+- **About 29%** lacked usable budget or gross after the 2020 exclusion. For the same gross, a smaller budget gives a larger ratio.
+
+```{r saad-tier-chart, fig.width=8.2, fig.height=3.1, out.width="57%"}
+saad_tiers$budget_tier <- factor(saad_tiers$budget_tier, levels = c("low", "medium", "high"),
+                                 labels = c("Low", "Medium", "High"))
+ggplot(saad_tiers, aes(budget_tier, pooled_success_rate)) +
+  geom_col(fill = "#1C5278", width = 0.55) +
+  geom_text(aes(label = saad_pct(pooled_success_rate)), vjust = -0.45, size = 4.6) +
+  scale_y_continuous(labels = saad_pct, limits = c(0, 0.53)) +
+  labs(title = "Success by relative budget tier", x = "Budget tier within release year",
+       y = "Share of films reaching 2.5×",
+       caption = "Pooled across all eligible films from 1980–2019. Each film gets equal weight.") +
+  theme_minimal(base_size = 14)
+```
+
+```{=html}
+<div class="notes">
+<p><strong>Saad (0:35).</strong> I count each film once here, and the middle tier comes out lowest. I tested the high versus low gap by drawing whole release years again, keeping the films in each year together, and the interval reached just above zero. Budget defines both the tier and the denominator, so this comparison mechanically favors a smaller budget when gross is the same.</p>
+</div>
+```
+
+<!-- section: portfolios -->
+
+## How we simulate a studio’s five-film slate
+
+- **Equal budgets.** Average the ratios for `r saad_mc$films_per_portfolio[1]` films in the same genre and budget tier.
+- **Monte Carlo.** Draw five films with replacement, average them, and repeat **`r saad_n(saad_mc$simulated_portfolios[1])` times**. Track the median and the chances of below 1× or at least 2.5×.
+- **Bootstrap.** Resample the historical films **`r saad_n(saad_intervals$bootstrap_replicates[1])` times** and repeat the simulation to measure uncertainty.
+- **Assumptions.** Film outcomes are independent and history represents the future. Gross per budget dollar leaves out costs needed for profit.
+
+```{r saad-method-diagram, fig.width=10, fig.height=2.3, out.width="83%"}
+saad_steps <- data.frame(x = seq_len(5), label = c("Historical\nfilms", "Resample\nhistory",
+                                                "Draw five\nfilms", "Average\nthe ratios", "Repeat"))
+saad_arrows <- data.frame(from = 1:4 + 0.36, to = 2:5 - 0.36)
+ggplot() +
+  geom_rect(data = saad_steps, aes(xmin = x - 0.35, xmax = x + 0.35, ymin = -0.35, ymax = 0.35),
+            fill = "#EAF1F6", colour = "#1C5278") +
+  geom_segment(data = saad_arrows, aes(x = from, xend = to, y = 0, yend = 0),
+               colour = "#1C5278", arrow = grid::arrow(length = grid::unit(0.12, "inches"))) +
+  geom_text(data = saad_steps, aes(x, 0, label = label), colour = "#1C5278", size = 4) +
+  coord_cartesian(xlim = c(0.55, 5.45), ylim = c(-0.5, 0.5)) +
+  labs(title = "From historical films to a portfolio estimate",
+       caption = "The original history gives the Monte Carlo estimate. Resampled histories show its uncertainty.") +
+  theme_void(base_size = 14)
+```
+
+```{=html}
+<div class="notes">
+<p><strong>Saad (0:55).</strong> I start by imagining a studio funding five films from the same genre and relative budget tier. Because the budgets match, I can average the five ratios to get gross divided by total budget, and drawing with replacement means a historical film can be drawn again. I repeat that draw many times to see what a slate might earn and how often it falls below the thresholds. Then I repeat the whole exercise with a different resampled history each time to see how much those estimates depend on which films we observed.</p>
+</div>
+```
+
+## Horror looks stronger than action, with uncertainty
+
+- **Mid-budget horror `r sprintf("%.2f", saad_med(saad_horror)$point_estimate)`×** (95% interval `r sprintf("%.2f–%.2f", saad_med(saad_horror)$lower_95, saad_med(saad_horror)$upper_95)`), **`r sprintf("%.1f", saad_down(saad_horror))`%** below 1×. **Action `r sprintf("%.2f", saad_med(saad_action)$point_estimate)`×** (`r sprintf("%.2f–%.2f", saad_med(saad_action)$lower_95, saad_med(saad_action)$upper_95)`), **`r sprintf("%.2f", saad_down(saad_action))`%** below 1×.
+- **`r sprintf("%+.2f", saad_median_gap$point_estimate)`× estimated median gap.** The main 95% interval ran from about `r sprintf("%+.2f", saad_median_gap$lower_95)`× to `r sprintf("%+.1f", saad_median_gap$upper_95)`× and crossed zero in the larger run.
+- **High-budget animation `r sprintf("%.2f", saad_med(saad_animation)$point_estimate)`×** (`r sprintf("%.2f–%.2f", saad_med(saad_animation)$lower_95, saad_med(saad_animation)$upper_95)`), with a **`r sprintf("%.2f", saad_down(saad_animation))`%** chance of falling below 1×.
+
+```{r saad-portfolio-chart, out.width="87%"}
+knitr::include_graphics(normalizePath("Bootstrap/results/portfolio_bootstrap_intervals.png", winslash = "/"),
+                        rel_path = FALSE)
+```
+
+```{=html}
+<div class="notes">
+<p><strong>Saad (1:05).</strong> I read the dots as our estimates and the lines as the uncertainty from resampling historical films. Horror looks better than action at medium budgets, and the more intensive rerun shows that zero is still a plausible gap. I use high-budget animation as an example of a slate with a high median and little simulated downside, under our assumptions. If asked, the `r sprintf("%.2f", saad_single$median_ratio)`× figure for mid-budget horror in RQ2 is the median for individual films, while `r sprintf("%.2f", saad_med(saad_horror)$point_estimate)`× is the median of five-film averages, which can benefit from an unusually successful film.</p>
+</div>
+```
+
+```{=html}
+<style>
+.slide#do-bigger-budgets-earn-better-returns-than-smaller-budgets-in-the-same-year img { max-height: 43vh; }
+.slide#the-middle-budget-tier-had-the-lowest-success-rate img { max-height: 47vh; }
+.slide#horror-looks-stronger-than-action-with-uncertainty img { max-height: 52vh; }
+</style>
+```
+
+<!-- standalone-only -->
+
+```{=html}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var notes = document.createElement('div');
+  notes.className = 'notes';
+  notes.textContent = 'Saad (0:00 in the group talk). I cover what budgets tell us about returns and what changes when a studio funds five films. I start with films from the same year.';
+  document.querySelector('.titlepage').appendChild(notes);
+});
+</script>
+<style>.slide .notes { display: none !important; }</style>
+```

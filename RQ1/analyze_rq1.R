@@ -1,3 +1,5 @@
+# Compare budgets and returns within release years using the prepared financial sample.
+# Write model estimates, tier summaries, sensitivity results, and year-block intervals.
 estimate_budget_elasticity <- function(movies) {
   model <- stats::lm(log_gross ~ log_budget + factor(year), data = movies)
   estimate <- coef(model)[["log_budget"]]
@@ -106,6 +108,8 @@ analyze_rq1 <- function(output_dir = file.path("outputs", "rq1")) {
   movies$log_gross <- log(movies$gross)
   elasticity <- estimate_budget_elasticity(movies)
 
+  # Give each year equal weight for the yearly summary. Compute pooled metrics
+  # directly from films so the two summaries answer different questions.
   yearly_tiers <- movies |>
     dplyr::summarise(
       n_films = dplyr::n(),

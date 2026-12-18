@@ -1,9 +1,15 @@
+# Simulate equal-budget film portfolios separately for each genre and budget tier.
+# Run from the repository root after R/prepare_movies.R builds the financial sample.
 simulate_group <- function(ratios, portfolios = 10000L, films = 5L) {
+  # Each column holds a portfolio drawn with replacement. Equal budgets make
+  # the portfolio gross-to-budget ratio the arithmetic mean of its film ratios.
   index <- sample.int(length(ratios), size = portfolios * films, replace = TRUE)
   portfolio_ratios <- colMeans(matrix(ratios[index], nrow = films))
   lower_percentiles <- stats::quantile(portfolio_ratios, c(0.05, 0.10), names = FALSE)
   extreme_history <- any(ratios < 0.01 | ratios > 100)
 
+  # Keep every draw for medians and probabilities. Suppress mean and SD summaries
+  # when the group's historical ratios include an extreme value.
   data.frame(
     historical_films = length(ratios),
     extreme_history = extreme_history,
@@ -19,6 +25,7 @@ simulate_group <- function(ratios, portfolios = 10000L, films = 5L) {
 }
 
 plot_portfolios <- function(results) {
+  # Keep sparse groups in the output table, but omit them from the comparison plot.
   displayed <- dplyr::filter(results, !sparse_history)
   ggplot2::ggplot(displayed, ggplot2::aes(y = genre)) +
     ggplot2::geom_vline(xintercept = 1, linetype = "dashed", colour = "#78838E") +
@@ -57,6 +64,7 @@ run_portfolios <- function(output_dir = file.path("outputs", "monte_carlo")) {
             all(is.finite(movies$gross_to_budget) & movies$gross_to_budget > 0),
             !anyNA(movies[c("genre", "budget_tier")]))
 
+  # A fixed seed and stable input order reproduce the committed simulation.
   set.seed(535L, kind = "Mersenne-Twister", sample.kind = "Rejection")
   portfolios <- 10000L
   films <- 5L

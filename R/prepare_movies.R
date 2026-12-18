@@ -1,3 +1,5 @@
+# Build the shared analysis data and audit tables from the pinned Kaggle CSV.
+# Run from the repository root. The verified director lookup is optional.
 source("R/read_movies.R")
 
 normalize_director <- function(x) {
@@ -5,6 +7,7 @@ normalize_director <- function(x) {
 }
 
 parse_release <- function(released) {
+  # Preserve the reported date precision. Only day-level entries get a full date.
   has_market <- !is.na(released) & grepl(" \\([^()]+\\)$", released)
   market <- rep(NA_character_, length(released))
   market[has_market] <- sub("^.* \\(([^()]+)\\)$", "\\1", released[has_market])
@@ -88,6 +91,7 @@ read_director_birth_dates <- function(path) {
 }
 
 add_director_ages <- function(movies, lookup) {
+  # Keep every film and allow at most one verified lookup row per director.
   integrated <- dplyr::left_join(
     movies, lookup, by = "director", relationship = "many-to-one", na_matches = "never"
   )
@@ -100,6 +104,7 @@ add_director_ages <- function(movies, lookup) {
     release < birth ~ "release_before_birth",
     TRUE ~ "available"
   )
+  # Count completed birthdays at release and leave age missing if dates are unusable.
   age <- as.integer(format(release, "%Y")) - as.integer(format(birth, "%Y")) -
     (format(release, "%m%d") < format(birth, "%m%d"))
   age[status != "available"] <- NA_integer_
@@ -109,6 +114,7 @@ add_director_ages <- function(movies, lookup) {
 }
 
 summarize_missing_finances <- function(movies) {
+  # Use records remaining after the 2020 exclusion as the missingness denominator.
   groups <- dplyr::bind_rows(
     dplyr::mutate(movies, dimension = "overall", group = "all"),
     dplyr::mutate(movies, dimension = "year", group = as.character(year)),
@@ -142,6 +148,7 @@ prepare_movies <- function(
   movies$movie_id <- sprintf("kaggle-v2-%04d", seq_len(nrow(movies)))
   movies <- dplyr::relocate(movies, movie_id)
   movies <- dplyr::bind_cols(movies, parse_release(movies$released))
+  # Preserve eligibility flags in the full table so exclusions remain auditable.
   movies <- dplyr::mutate(
     movies,
     release_year_disagrees = listed_release_year != year,
@@ -159,6 +166,7 @@ prepare_movies <- function(
     gross_to_budget = dplyr::if_else(financial_eligible, gross / budget, NA_real_),
     financial_success = gross_to_budget >= 2.5
   )
+  # Rank eligible-year positive budgets within catalog year, including films without gross.
   movies <- dplyr::mutate(
     movies,
     budget_percentile = budget_percentile(replace(budget, exclude_2020, NA_real_)),

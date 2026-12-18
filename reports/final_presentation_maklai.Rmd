@@ -1,0 +1,122 @@
+---
+title: "Director Data and Genre Risk"
+subtitle: "The Economics of Hollywood, data collection and RQ2"
+author: "Mohammed Maklai"
+date: "December 18, 2026"
+output:
+  slidy_presentation:
+    self_contained: true
+    mathjax: null
+    css: slides.css
+    footer: "STAT 535 - The Economics of Hollywood"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_knit$set(root.dir = normalizePath(".."))   # project root
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      dev = "png", dpi = 200, fig.align = "center")
+```
+
+```{r maklai-data, include=FALSE}
+library(ggplot2)
+maklai_raw <- readr::read_csv("data/raw/movies.csv")
+maklai_dob <- readr::read_csv("data/director_dob.csv",
+                             col_types = readr::cols(.default = readr::col_character()))
+maklai_source <- data.frame(source = c("Wikipedia", "Wikidata", "Not found"),
+                            count = as.integer(table(factor(maklai_dob$source,
+                              levels = c("wikipedia", "wikidata", "not_found")))))
+maklai_placeholder <- sum(!is.na(maklai_dob$dob) &
+                            (maklai_dob$precision != "day" | grepl("-01-01$", maklai_dob$dob)))
+maklai_genres <- readr::read_csv("RQ2/genre_summary.csv")
+maklai_cells <- readr::read_csv("RQ2/genre_by_budget_summary.csv")
+maklai_tests <- readr::read_csv("RQ2/kruskal_by_budget.csv")
+maklai_ratio <- function(name) sprintf("%.2f×", maklai_genres$median_ratio[maklai_genres$genre == name])
+maklai_rate <- function(name, column) sprintf("%.0f%%", 100 * maklai_genres[[column]][maklai_genres$genre == name])
+maklai_n <- function(x) format(x, big.mark = ",", trim = TRUE)
+maklai_mid <- subset(maklai_cells, budget_cat == "Medium" & genre %in% c("Horror", "Action"))
+maklai_mid_pct <- function(name) sprintf("%.0f%%", 100 * maklai_mid$success_rate[maklai_mid$genre == name])
+maklai_p_bound <- format(10^ceiling(log10(max(maklai_tests$p_value))), scientific = FALSE)
+```
+
+## How we found directors’ ages {#director-ages}
+
+- **`r maklai_n(nrow(maklai_raw))` Kaggle films**, `r min(maklai_raw$year)`–`r max(maklai_raw$year)`, and **`r ncol(maklai_raw)` variables**. The shared financial sample uses films with usable budget and gross after the COVID-era 2020 exclusion.
+- **`r maklai_n(nrow(maklai_dob))` directors.** I looked up birth dates in Wikipedia infoboxes first, then queried Wikidata to calculate age at release.
+- **Wrong-person matches:** skip disambiguation pages, check for filmmaking roles, and reject ambiguous Wikidata results. The model screened out **`r maklai_n(maklai_placeholder)`** placeholder or partial dates.
+- **Pauses and a cache** kept requests spaced out and saved the results for reuse.
+
+```{r maklai-source-chart, fig.width=8.2, fig.height=2.7, out.width="59%"}
+maklai_source$source <- factor(maklai_source$source, levels = rev(maklai_source$source))
+ggplot(maklai_source, aes(count, source)) +
+  geom_col(fill = "#1C5278", width = 0.58) +
+  geom_text(aes(label = maklai_n(count)), hjust = -0.18, size = 4.5) +
+  scale_x_continuous(labels = maklai_n, expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Where director birth dates came from", x = "Number of directors", y = "Lookup outcome",
+       caption = "Saved lookup results before the date-quality screen used for the model.") +
+  theme_minimal(base_size = 14)
+```
+
+```{=html}
+<div class="notes">
+<p><strong>Mohammed (1:00).</strong> I started with the Kaggle Movie Industry dataset, and the shared preparation kept films with usable budgets and grosses after excluding 2020 because the pandemic disrupted releases. I looked for dates in Wikipedia with rvest, then used httr and jsonlite to query Wikidata with SPARQL, saving the results so everyone could reuse them. The chart shows `r maklai_n(maklai_source$count[1])` Wikipedia hits, `r maklai_n(maklai_source$count[2])` Wikidata hits and `r maklai_n(maklai_source$count[3])` directors without a match. I checked for filmmaking language and rejected ambiguous hits, then the model screened partial dates and January 1 placeholders.</p>
+</div>
+```
+
+<!-- section: rq2 -->
+
+## Which genres offer the best balance of risk and reward?
+
+- **Horror `r maklai_ratio("Horror")` and animation `r maklai_ratio("Animation")`** had the highest median ratios. Their success rates were **`r maklai_rate("Horror", "success_rate")`** and **`r maklai_rate("Animation", "success_rate")`**.
+- **Drama `r maklai_ratio("Drama")`, biography `r maklai_ratio("Biography")`, and crime `r maklai_ratio("Crime")`** had the lowest medians. Crime had the highest share below 1× at **`r maklai_rate("Crime", "flop_rate")`**.
+- **At least 50 films per genre.** The points summarize individual films from the shared financial sample.
+
+```{r maklai-genre-chart, out.width="37%"}
+knitr::include_graphics(normalizePath("RQ2/2_risk_vs_reward.png", winslash = "/"), rel_path = FALSE)
+```
+
+*Each dot shows one genre’s median ratio and how spread out its log ratios are. Larger dots represent more films.*
+
+```{=html}
+<div class="notes">
+<p><strong>Mohammed (0:45).</strong> I chose this chart because height shows a genre’s typical gross per budget dollar and distance to the right shows more variation. I use the median to describe a typical film because a few huge hits can pull the mean up. Horror has the highest median and more spread than animation, and the bootstrap intervals for their medians overlap. When I say success, I mean the film reached 2.5 times the production budget in gross.</p>
+</div>
+```
+
+## Genre differences persist within each budget tier
+
+- **All three tiers showed differences** (Kruskal–Wallis p < `r maklai_p_bound`). The test ranks the films’ returns to compare genres without assuming a bell-shaped distribution.
+- **Mid-budget example.** `r maklai_mid_pct("Horror")` of horror films reached 2.5×, compared with `r maklai_mid_pct("Action")` of action films.
+
+```{r maklai-tier-chart, out.width="48%"}
+knitr::include_graphics(normalizePath("RQ2/4_success_by_genre_budget.png", winslash = "/"), rel_path = FALSE)
+```
+
+*Cells show the individual-film success rate and sample size. The chart shows groups with at least 20 films.*
+
+```{=html}
+<div class="notes">
+<p><strong>Mohammed (0:45).</strong> I compare genres separately within each of the three release-year budget tiers, using the same tiers as Saad. The Kruskal–Wallis test asks whether the ranked returns look similar across genres, and all three tests show evidence of a difference. I use the heatmap to show which genres are higher and lower in each tier. My rates describe individual films, which sets up Saad’s question about financing several films together.</p>
+</div>
+```
+
+```{=html}
+<style>
+.slide#director-ages img { max-height: 44vh; }
+.slide#which-genres-offer-the-best-balance-of-risk-and-reward img { max-height: 44vh; }
+.slide#genre-differences-persist-within-each-budget-tier img { max-height: 44vh; }
+</style>
+```
+
+<!-- standalone-only -->
+
+```{=html}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var notes = document.createElement('div');
+  notes.className = 'notes';
+  notes.textContent = 'Mohammed (0:00 in the group talk). I collected the director dates and compared the risk and reward of different genres. I start with how those dates were found and checked.';
+  document.querySelector('.titlepage').appendChild(notes);
+});
+</script>
+<style>.slide .notes { display: none !important; }</style>
+```
