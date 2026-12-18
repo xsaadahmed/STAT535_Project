@@ -1,5 +1,6 @@
 ---
 title: "The Economics of Hollywood: Modeling the Risk and Return of Movie Production"
+subtitle: "STAT 535 Final Presentation"
 author: "Saad Ahmed, Mohammed Maklai, and Kashish Jaimin Parekh"
 date: "December 18, 2026"
 output:
@@ -49,6 +50,18 @@ stopifnot(kashish[headings[1L]] == "## From raw data to model data")
 # Retain Kashish's analysis setup and omit only the overlapping funnel slide.
 kashish <- kashish[-seq.int(headings[1L], headings[2L] - 1L)]
 
+# Put each research question on its first analysis slide. Keep the CSS IDs for the charts.
+saad$rq1[1L] <- paste0(
+  "## RQ1 — Do bigger budgets earn better returns than smaller budgets in the same year? ",
+  "{#do-bigger-budgets-earn-better-returns-than-smaller-budgets-in-the-same-year}"
+)
+maklai$rq2[grep("^## ", maklai$rq2)[1L]] <- paste0(
+  "## RQ2 — Which genres offer the best balance of risk and reward? ",
+  "{#which-genres-offer-the-best-balance-of-risk-and-reward}"
+)
+first_rq3 <- grep("^## ", kashish)[1L]
+kashish[first_rq3] <- "## RQ3 — How well can we predict financial success before release?"
+
 # Preserve the notes in the Slidy HTML and add timing cues in the combined render.
 kashish_notes <- which(kashish == '<div class="notes">')
 kashish_notes_end <- which(kashish == "</div>")
@@ -78,26 +91,14 @@ cat(render_child(body), sep = "\n")
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var title = document.querySelector('.titlepage');
-  var questions = document.createElement('ul');
-  questions.className = 'research-questions';
-  [
-    'RQ1. Do bigger budgets earn better returns than smaller budgets in the same year?',
-    'RQ2. Which genres offer the best balance of risk and reward?',
-    'RQ3. How well can we predict financial success before release?'
-  ].forEach(function (question) {
-    var item = document.createElement('li');
-    item.textContent = question;
-    questions.appendChild(item);
-  });
-  title.appendChild(questions);
   var notes = document.createElement('div');
   notes.className = 'notes';
-  notes.textContent = 'Saad (0:20). I’ll introduce our three questions about film budgets, genre risk and what we can predict before release. Mohammed starts by showing where the data came from.';
+  notes.textContent = 'Saad (0:20). I’m Saad Ahmed, and I’m presenting with Mohammed Maklai and Kashish Jaimin Parekh. We’ll look at what movie budgets and genres can tell us about financial risk, starting with how Mohammed collected the data.';
   title.appendChild(notes);
 });
 </script>
 <style>
 .slide .notes { display: none !important; }
-.titlepage .research-questions { width: fit-content; margin: 1em auto; text-align: left; }
+div.slide.titlepage h1.subtitle { padding-top: 0; font-size: 1.05em; color: #1C5278; }
 </style>
 ```
