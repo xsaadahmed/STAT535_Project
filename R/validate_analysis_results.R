@@ -37,7 +37,7 @@ run_team_analyses <- function(scratch) {
   rq3_script <- file.path("RQ3", "analyze_rq3.R")
   inputs <- c(rq2_script, rq3_script,
               "R/prepare_movies.R", "R/read_movies.R", "data/raw/movies.csv",
-              "data/movies_with_director_age.csv", "data/director_dob.csv")
+              "data/processed/movies_financial.rds", "data/director_dob.csv")
   for (input in inputs) {
     destination <- file.path(scratch, input)
     dir.create(dirname(destination), recursive = TRUE, showWarnings = FALSE)
@@ -55,7 +55,7 @@ run_team_analyses <- function(scratch) {
   setwd(scratch)
   run_analysis_script(rq2_script, flags = "--vanilla")
   run_analysis_script(rq3_script, flags = "--vanilla")
-  compare_results("RQ2", file.path(root, "RQ2"), file.path("output", "rq2"))
+  compare_results("RQ2", file.path(root, "RQ2"), file.path("outputs", "rq2"))
   compare_results("RQ3", file.path(root, "RQ3", "results"), file.path("RQ3", "results"),
                   expect_figures = FALSE)
 }
