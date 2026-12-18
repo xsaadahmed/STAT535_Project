@@ -1,3 +1,5 @@
+# Estimate how portfolio summaries change when the historical films are resampled.
+# Each inner simulation draws five equal-budget films from one genre and tier.
 portfolio_metrics <- function(ratios, portfolios) {
   draws <- sample.int(length(ratios), 5L * portfolios, replace = TRUE)
   values <- colMeans(matrix(ratios[draws], nrow = 5L))
@@ -80,7 +82,7 @@ run_bootstrap <- function(output_dir = file.path("outputs", "bootstrap")) {
                     point_estimate = unname(points[[selected[horror]]] - points[[selected[action]]]),
                     summarize_intervals(draws[[horror]] - draws[[action]]))
 
-  # The bootstrap PR also runs on its own, before the Monte Carlo PR is merged.
+  # Verify the replayed point estimates against the Monte Carlo table when available.
   saved_path <- file.path("MonteCarlo", "results", "monte_carlo_portfolios.csv")
   if (file.exists(saved_path)) {
     saved <- readr::read_csv(saved_path, show_col_types = FALSE)
