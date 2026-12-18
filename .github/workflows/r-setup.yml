@@ -35,5 +35,5 @@ jobs:
         run: Rscript R/validate_prepared_data.R
       - name: Prepare the financial sample
         run: Rscript R/prepare_movies.R
-      - name: Reproduce analysis results
+      - name: Reproduce RQ1, RQ2, RQ3, and portfolio results
         run: Rscript R/validate_analysis_results.R

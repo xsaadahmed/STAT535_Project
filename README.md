@@ -26,6 +26,8 @@ From RStudio, run `source("R/prepare_movies.R")` followed by `prepare_movies()`.
 | --- | --- |
 | `R/` | Shared R scripts, starting with the setup check |
 | `RQ1/` | Within-year budget and returns analysis, sensitivity checks, and year-block bootstrap |
+| `RQ2/` | Genre risk and reward, with tables and figures by budget tier |
+| `RQ3/` | Pre-release prediction models and evaluation on newer films |
 | `MonteCarlo/` | Five-film portfolio simulations by genre and budget tier |
 | `Bootstrap/` | Historical-bootstrap intervals for the portfolio estimates |
 | `data/` | Original Kaggle data and space for local processed data |
@@ -34,7 +36,7 @@ From RStudio, run `source("R/prepare_movies.R")` followed by `prepare_movies()`.
 
 ## Reproduce everything
 
-Run these commands from the repository root. The preparation script builds the shared financial sample, and the final check regenerates the analyses and compares their tables with the committed results.
+Run these commands from the repository root. The preparation script builds the shared financial sample. The final check runs RQ1, RQ2, RQ3, Monte Carlo, and the historical bootstrap in scratch space and compares their tables with the committed results. RQ2 and RQ3 use the saved director data.
 
 ```sh
 Rscript R/restore_environment.R
@@ -43,4 +45,11 @@ Rscript RQ1/analyze_rq1.R
 Rscript MonteCarlo/simulate_portfolios.R
 Rscript Bootstrap/bootstrap_portfolios.R
 Rscript R/validate_analysis_results.R
+```
+
+To run RQ2 and RQ3 directly, use the commands below. RQ2 writes to `output/rq2/`. RQ3 regenerates the tracked tables in `RQ3/results/`.
+
+```sh
+Rscript RQ2/rq2_genre_risk_reward.R
+Rscript RQ3/analyze_rq3.R
 ```
