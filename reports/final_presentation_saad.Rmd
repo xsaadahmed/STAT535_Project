@@ -44,7 +44,7 @@ saad_pct <- function(x) sprintf("%.1f%%", 100 * x)
 ## Do bigger budgets earn better returns than smaller budgets in the same year?
 
 - **`r saad_n(saad_model$n_films)` films**, 1980–2019, with tiers set within each year. Return is gross ÷ budget and success starts at **2.5×**.
-- **`r sprintf("%.2f", saad_model$log_budget_elasticity)` elasticity** (95% CI `r sprintf("%.3f to %.3f", saad_model$ci_95_lower, saad_model$ci_95_upper)`, one-sided p = `r sprintf("%.3f", saad_model$p_one_sided_beta_less_than_one)`). Twice the budget corresponded to **`r sprintf("%.2f", saad_model$gross_multiplier_for_double_budget)`× gross**.
+- **`r sprintf("%.2f", saad_model$log_budget_elasticity)` elasticity** (95% interval `r sprintf("%.3f to %.3f", saad_model$ci_95_lower, saad_model$ci_95_upper)`, one-sided p = `r sprintf("%.3f", saad_model$p_one_sided_beta_less_than_one)`). Twice the budget corresponded to **`r sprintf("%.2f", saad_model$gross_multiplier_for_double_budget)`× gross**.
 - **The evidence weakens in sensitivity checks.** The 1990–2019 estimate is `r sprintf("%.3f", saad_recent$log_budget_elasticity)` (p = `r sprintf("%.3f", saad_recent$p_one_sided_beta_less_than_one)`). After trimming, it is `r sprintf("%.3f", saad_trimmed$log_budget_elasticity)` (p = `r sprintf("%.3f", saad_trimmed$p_one_sided_beta_less_than_one)`, two-sided interval includes 1).
 
 ```{r saad-year-chart, out.width="42%"}
@@ -54,7 +54,7 @@ knitr::include_graphics(normalizePath("RQ1/results/rq1_yearly_returns.png", wins
 
 ```{=html}
 <div class="notes">
-<p><strong>Saad (0:55).</strong> I compare films released in the same year, because a large budget in one decade can be ordinary in another. I use gross divided by production budget and call 2.5 times the budget our success threshold, a proxy based on gross. My model estimates that doubling the budget is associated with about 1.91 times the gross, while the trimmed and more recent samples put proportional growth within the interval. In the figure, points above zero favor the high tier, and the direction often changes across years.</p>
+<p><strong>Saad (0:55).</strong> I compare films from the same year, using gross divided by production budget and a success threshold of 2.5 times budget. I fit a regression using log gross and log budget, with a separate baseline for each year. Doubling the budget goes with 1.91 times the gross in the full sample, and the sensitivity intervals include doubling. In the figure, points above zero favor the high tier, and the direction often changes across years.</p>
 </div>
 ```
 

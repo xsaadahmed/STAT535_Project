@@ -78,7 +78,7 @@ knitr::include_graphics(normalizePath("RQ2/2_risk_vs_reward.png", winslash = "/"
 
 ```{=html}
 <div class="notes">
-<p><strong>Mohammed (0:45).</strong> I chose this chart because height shows a genre’s typical gross per budget dollar and distance to the right shows more variation. I use the median to describe a typical film because a few huge hits can pull the mean up. Horror has the highest median and more spread than animation, while crime has the lowest median and the highest share below the production budget. When I say success, I mean the film reached 2.5 times the production budget in gross.</p>
+<p><strong>Mohammed (0:45).</strong> I chose this chart because height shows a genre’s typical gross per budget dollar and distance to the right shows more variation. I use the median to describe a typical film because a few huge hits can pull the mean up. Horror has the highest median and more spread than animation, and the bootstrap intervals for their medians overlap. When I say success, I mean the film reached 2.5 times the production budget in gross.</p>
 </div>
 ```
 
