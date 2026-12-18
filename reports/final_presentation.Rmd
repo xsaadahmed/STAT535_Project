@@ -152,8 +152,8 @@ document.addEventListener('DOMContentLoaded', function () {
     ['Kashish', 'The model gave newer films lower chances of success than we actually saw. Hits were more common in the test years than in the training years, which may explain part of the gap. I’d check the probabilities against more recent releases before using the model.'],
     ['Saad', 'Picture a studio making five films in the same genre and budget tier. With equal budgets, the studio’s overall ratio is just the average of the five film ratios. I draw five films from the historical group, allowing repeats, and do that 10,000 times. Then I resample the historical group itself and repeat the simulation to see how sensitive the answer is to which films we observed.'],
     ['Saad', 'The dots are our estimates, and the lines show how much they shift when we resample history. Mid-budget horror looks better than action, though the larger bootstrap run leaves room for no difference. High-budget animation also did well in the simulation.'],
-    ['Kashish', 'A bigger budget didn’t clearly buy more return per dollar. Genre matters, but the horror–action portfolio gap is still uncertain. And our model gives only modest guidance before release. We reproduced the tables from our shared R project, so others can check the results. Thanks for listening.'],
-    ['Mohammed', 'We’re happy to take questions. Here are a few we thought might come up.']
+    ['Kashish', 'A bigger budget didn’t clearly buy more return per dollar. Genre matters, but the horror–action portfolio gap is still uncertain. And our model gives only modest guidance before release. We reproduced the tables from our shared R project, so others can check the results.'],
+    ['Mohammed', 'Thanks for listening. We’re happy to take questions. Here are a few we thought might come up.']
   ];
   var slides = document.querySelectorAll('div.slide');
   if (slides.length !== script.length) throw new Error('Speaker notes must match the combined slides.');
