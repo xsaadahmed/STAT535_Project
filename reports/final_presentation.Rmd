@@ -139,27 +139,28 @@ cat(render_child(remove_source_notes(body)), sep = "\n")
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var script = [
-    ['Kashish', 'Hi, I’m Kashish Parekh. I’m here with Saad Ahmed and Mohammed Maklai. We wanted to know what the numbers can tell a studio before it decides which movies to make. Mohammed will start with the data.'],
+    ['Kashish', 'Hi, I’m Kashish Parekh. Our project asks what the numbers can tell a studio before it decides which movies to make.'],
     ['Mohammed', 'Every film starts with choices about how much to spend and what kind of story to back. We started with the Kaggle movie records, set aside the pandemic year, and kept films that had a usable budget and gross. That gives us a common way to compare them, although the missing records can affect what we see.'],
-    ['Mohammed', 'We also wanted to see whether a director’s age adds anything to a forecast, and Kaggle doesn’t have birth dates. I checked Wikipedia infoboxes first, then used Wikidata for most of the matches, and saved the results so we could reuse them. The tricky part was confirming we had the right person and dropping partial dates and January 1 placeholders. Saad, what did the budget numbers tell us?'],
+    ['Mohammed', 'We wanted to see whether a director’s age helps predict success, but Kaggle doesn’t have birth dates. I checked Wikipedia first, then found most matches through Wikidata. I saved the results, checked that I had the right person, and dropped partial dates and January 1 placeholders.'],
     ['Saad', 'A big budget in one decade can be ordinary in another, so I compare films released in the same year. In the full sample, a film with twice the budget was associated with about 1.91 times the gross. That’s a little less than double, but the result weakens if I look only at more recent films or leave out extreme ratios.'],
-    ['Saad', 'The middle tier had the lowest success rate. High-budget films came in below low-budget ones, but when I resampled whole release years, the interval just reached past zero. Remember that budget both defines these groups and sits in the denominator. That’s one reason to be cautious about calling smaller films a better bet. Mohammed, does genre give us a clearer picture?'],
+    ['Saad', 'The middle tier had the lowest success rate. High-budget films came in below low-budget ones, but when I resampled whole release years, the interval just reached past zero. Budget defines the groups and also sits in the denominator, so I’d be cautious about calling smaller films a better bet.'],
     ['Mohammed', 'The higher a dot sits, the more gross a typical film brings in per budget dollar. Farther right means outcomes vary more. Horror and animation both did well on this measure, and animation had less variation than horror. So even when two genres have similar typical returns, a studio may see very different outcomes.'],
-    ['Mohammed', 'I also compared genres within each budget tier. The test ranks film returns and tells us that some genres differ in each tier. The heatmap gives examples, but the overall test can’t tell us which pairs differ. These are patterns we see looking back. Kashish will take us through what we can predict for a film that hasn’t come out yet.'],
+    ['Mohammed', 'I also compared genres within each budget tier. The test ranks film returns and finds differences in all three tiers. The heatmap gives examples, but the overall test can’t tell us which pairs differ.'],
     ['Kashish', 'I trained a model on films through 2009 and tested it on 2010 through 2019, when success was more common. I left out information that arrives after release. One thing I’d change for live use is to set budget cutoffs before the year starts, since our tiers are based on the full release year.'],
     ['Kashish', 'Start at the vertical line at one. Points to the right mean better odds of success after accounting for the other inputs. Horror and animation look stronger than comedy, and the bars show how uncertain those estimates are.'],
     ['Kashish', 'On unseen films, the full model ranked a random hit above a random miss about 62 percent of the time. Adding director age improved that ranking a little, while the probability estimates got slightly worse. So the model gives us some information, but I wouldn’t use it by itself to decide whether to fund a film.'],
-    ['Kashish', 'The model gave newer films lower chances of success than we actually saw. Hits were more common in the test years than in the training years, which may explain part of the gap. So there’s a limit to what we can say about a single film. Saad, what happens when a studio funds five at once?'],
+    ['Kashish', 'The model gave newer films lower chances of success than we actually saw. Hits were more common in the test years than in the training years, which may explain part of the gap. I’d check the probabilities against more recent releases before using the model.'],
     ['Saad', 'Picture a studio making five films in the same genre and budget tier. With equal budgets, the studio’s overall ratio is just the average of the five film ratios. I draw five films from the historical group, allowing repeats, and do that 10,000 times. Then I resample the historical group itself and repeat the simulation to see how sensitive the answer is to which films we observed.'],
-    ['Saad', 'The dots are our estimates, and the lines show how much they shift when we resample history. Mid-budget horror looks better than action, though the larger bootstrap run leaves room for no difference. High-budget animation also did well in the simulation. Kashish, what would you take from all this into a studio meeting?'],
+    ['Saad', 'The dots are our estimates, and the lines show how much they shift when we resample history. Mid-budget horror looks better than action, though the larger bootstrap run leaves room for no difference. High-budget animation also did well in the simulation.'],
     ['Kashish', 'A bigger budget didn’t clearly buy more return per dollar. Genre matters, but the horror–action portfolio gap is still uncertain. And our model gives only modest guidance before release. We reproduced the tables from our shared R project, so others can check the results. Thanks for listening. We’re happy to take questions.'],
-    ['Group', 'Use these answers as prompts during the discussion. Saad can take budget and portfolios, Mohammed can take the data and genre comparison, and Kashish can take the prediction model.']
+    ['Group', '']
   ];
   var slides = document.querySelectorAll('div.slide');
   if (slides.length !== script.length) throw new Error('Speaker notes must match the combined slides.');
   slides.forEach(function (slide, i) {
     var speaker = script[i][0];
     slide.classList.add('speaker-' + speaker.toLowerCase());
+    if (!script[i][1]) return;
     var notes = document.createElement('div');
     notes.className = 'notes';
     notes.dataset.speaker = speaker;
