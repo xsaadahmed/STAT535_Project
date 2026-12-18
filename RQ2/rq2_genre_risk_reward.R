@@ -31,7 +31,7 @@ min_cell <- 20        # minimum movies per genre x budget cell to report it
 
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
-# ---- 1-4. Use the shared data ------------------------------------------------
+# 1-4. Use the shared data 
 if (!file.exists(in_path)) {
   stop("Run Rscript R/prepare_movies.R from the repository root first.", call. = FALSE)
 }
@@ -57,7 +57,7 @@ cat("Genres with >=", min_n, "movies:", paste(keep_genres, collapse = ", "), "\n
 cat("Movies used in RQ2:", nrow(rq2), "\n\n")
 write_csv(genre_counts, file.path(out_dir, "genre_counts.csv"))
 
-# ---- 5. Summary statistics --------------------------------------------------
+# 5. Summary statistics
 summarise_returns <- function(df) {
   df %>% summarise(
     n              = n(),
@@ -76,7 +76,7 @@ genre_summary <- rq2 %>% group_by(genre) %>% summarise_returns() %>%
 cell_summary <- rq2 %>% group_by(genre, budget_cat) %>% summarise_returns() %>%
   mutate(enough_data = n >= min_cell)
 
-# ---- 6. Bootstrap confidence intervals --------------------------------------
+# 6. Bootstrap confidence intervals 
 # Percentile bootstrap: resample movies within a group B times
 boot_ci <- function(x_ratio) {
   n <- length(x_ratio)
@@ -114,7 +114,7 @@ print(genre_summary %>%
                                  100*flop_lo, 100*flop_hi)),
       n = Inf, width = Inf)
 
-# ---- 7. Hypothesis test -----------------------------------------------------
+# 7. Hypothesis test 
 # H0: log gross-to-budget ratio has the same distribution in every genre
 kw <- kruskal.test(log_ratio ~ genre, data = rq2)
 cat("\nKruskal-Wallis test across genres: chi-sq =", round(kw$statistic, 2),
@@ -128,7 +128,7 @@ kw_by_budget <- rq2 %>% group_by(budget_cat) %>%
 print(kw_by_budget)
 write_csv(kw_by_budget, file.path(out_dir, "kruskal_by_budget.csv"))
 
-# ---- 8. Plots ---------------------------------------------------------------
+# 8. Plots 
 genre_order <- genre_summary$genre   # sorted by median ratio
 rq2$genre <- factor(rq2$genre, levels = rev(genre_order))
 theme_set(theme_minimal(base_size = 13))
