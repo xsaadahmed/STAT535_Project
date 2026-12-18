@@ -1,0 +1,103 @@
+---
+title: "The Economics of Hollywood: Modeling the Risk and Return of Movie Production"
+author: "Saad Ahmed, Mohammed Maklai, and Kashish Jaimin Parekh"
+date: "December 18, 2026"
+output:
+  slidy_presentation:
+    self_contained: true
+    mathjax: null
+    css: slides.css
+    footer: "STAT 535 - The Economics of Hollywood"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_knit$set(root.dir = normalizePath(".."))   # project root
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      dev = "png", dpi = 200, fig.align = "center")
+```
+
+```{r combined-slides, results='asis'}
+# Reuse the body of each original deck while keeping one Slidy header and setup.
+read_deck_body <- function(person) {
+  lines <- readLines(file.path("reports", paste0("final_presentation_", person, ".Rmd")),
+                     encoding = "UTF-8", warn = FALSE)
+  setup <- grep("^```\\{r setup,", lines)
+  stopifnot(length(setup) == 1L)
+  setup_end <- which(lines == "```" & seq_along(lines) > setup)[1L]
+  stopifnot(!is.na(setup_end))
+  standalone <- match("<!-- standalone-only -->", lines, nomatch = length(lines) + 1L)
+  lines[seq.int(setup_end + 1L, standalone - 1L)]
+}
+
+split_sections <- function(lines, first_name) {
+  first <- grep("^## ", lines)[1L]
+  markers <- grep("^<!-- section: ", lines)
+  stopifnot(!is.na(first), all(markers > first))
+  starts <- c(first, markers + 1L)
+  ends <- c(markers - 1L, length(lines))
+  names <- c(first_name, sub("^<!-- section: (.+) -->$", "\\1", lines[markers]))
+  sections <- Map(function(start, end) lines[seq.int(start, end)], starts, ends)
+  c(list(prelude = head(lines, first - 1L)), setNames(sections, names))
+}
+
+saad <- split_sections(read_deck_body("saad"), "rq1")
+maklai <- split_sections(read_deck_body("maklai"), "data")
+kashish <- read_deck_body("kashish")
+headings <- grep("^## ", kashish)
+stopifnot(kashish[headings[1L]] == "## From raw data to model data")
+# Mohammed already presents the funnel inputs, exclusions, and date cleaning.
+# Retain Kashish's analysis setup and omit only the overlapping funnel slide.
+kashish <- kashish[-seq.int(headings[1L], headings[2L] - 1L)]
+
+# Preserve the notes in the Slidy HTML and add timing cues in the combined render.
+kashish_notes <- which(kashish == '<div class="notes">')
+kashish_notes_end <- which(kashish == "</div>")
+kashish_times <- c("0:28", "0:21", "0:32", "0:23", "0:16", "0:30")
+stopifnot(length(kashish_notes) == length(kashish_times),
+          length(kashish_notes_end) == length(kashish_notes),
+          all(kashish_notes_end > kashish_notes))
+for (i in rev(seq_along(kashish_notes))) {
+  kashish <- append(kashish, "```", after = kashish_notes_end[i])
+  kashish <- append(kashish, "</p>", after = kashish_notes_end[i] - 1L)
+  kashish <- append(kashish, sprintf("<p><strong>Kashish (%s).</strong>", kashish_times[i]),
+                    after = kashish_notes[i])
+  kashish <- append(kashish, "```{=html}", after = kashish_notes[i] - 1L)
+}
+
+body <- c(maklai$prelude, saad$prelude, maklai$data, saad$rq1, maklai$rq2,
+          saad$portfolios, kashish)
+render_child <- function(lines) {
+  root <- getwd()
+  on.exit(setwd(root), add = TRUE)
+  knitr::knit_child(text = lines, envir = knitr::knit_global(), quiet = TRUE)
+}
+cat(render_child(body), sep = "\n")
+```
+
+```{=html}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var title = document.querySelector('.titlepage');
+  var questions = document.createElement('ul');
+  questions.className = 'research-questions';
+  [
+    'RQ1. Do bigger budgets earn better returns than smaller budgets in the same year?',
+    'RQ2. Which genres offer the best balance of risk and reward?',
+    'RQ3. How well can we predict financial success before release?'
+  ].forEach(function (question) {
+    var item = document.createElement('li');
+    item.textContent = question;
+    questions.appendChild(item);
+  });
+  title.appendChild(questions);
+  var notes = document.createElement('div');
+  notes.className = 'notes';
+  notes.textContent = 'Saad (0:20). I’ll introduce our three questions about film budgets, genre risk and what we can predict before release. Mohammed starts by showing where the data came from.';
+  title.appendChild(notes);
+});
+</script>
+<style>
+.slide .notes { display: none !important; }
+.titlepage .research-questions { width: fit-content; margin: 1em auto; text-align: left; }
+</style>
+```
