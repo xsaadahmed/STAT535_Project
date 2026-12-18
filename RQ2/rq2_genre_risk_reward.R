@@ -1,4 +1,3 @@
-# =============================================================================
 # STAT 535 - RQ2: Which genres offer the best balance of risk and reward?
 # Author: Mohammed Maklai
 #
@@ -14,7 +13,7 @@
 #   6. Bootstrap 95% CIs (median ratio, success rate, flop rate)
 #   7. Kruskal-Wallis test: do genres differ in returns?
 #   8. Plots for the slides
-# =============================================================================
+
 
 library(dplyr)
 library(readr)
